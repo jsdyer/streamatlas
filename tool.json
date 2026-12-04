@@ -1,14 +1,18 @@
 {
   "id": "streamatlas",
   "title": "Stream Atlas",
-  "description": "Find internet radio across countries, languages and genres, then build your own listening collection.",
+  "description": "Play live radio right on the page. Start with Canadian music or explore stations around the world by name, country, language and genre.",
   "category": "media",
   "tags": [
     "radio",
     "music",
     "canada",
     "streaming",
-    "discovery"
+    "discovery",
+    "CBC Music",
+    "internet radio",
+    "listen live",
+    "player"
   ],
   "icon": "radio-tower",
   "url": "/streamatlas/",

@@ -45,7 +45,7 @@ def main():
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.add_init_script('''
                   window.mediaStarts = 0;
-                  HTMLMediaElement.prototype.play = function() { window.mediaStarts++; this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')); return Promise.resolve(); };
+                  HTMLMediaElement.prototype.play = function() { window.mediaStarts++; if (window.rejectAudio) return Promise.reject(new Error('offline')); this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')); return Promise.resolve(); };
                   HTMLMediaElement.prototype.pause = function() {};
                   HTMLMediaElement.prototype.load = function() {};
                 ''')
@@ -94,7 +94,7 @@ def main():
                 page.screenshot(path=str(screenshots/'mocked-search.png'), full_page=True)
                 assert len([url for url in requests if '/json/servers' in url]) == 1, diagnostics
                 assert len([url for url in requests if '/json/stations/search' in url]) == 1, diagnostics
-                assert page.locator('#results-heading').inner_text() == 'Beyond the familiar', diagnostics
+                assert page.locator('#results-heading').inner_text() == 'Search results', diagnostics
                 assert page.locator('.station').count() == 1, diagnostics
                 assert 'Wellington' in page.locator('.station h3').inner_text()
                 assert page.locator('.station img').count()==0
@@ -107,6 +107,24 @@ def main():
                 page.locator('#stop').click()
                 assert not page.locator('#audio').get_attribute('src')
                 assert any('/json/url/' in url for url in requests)
+                picks = page.locator('#picks button.play')
+                assert picks.count() == 4
+                page.evaluate('window.rejectAudio=true')
+                picks.first.click()
+                assert page.locator('#player-label').inner_text() == 'STREAM UNAVAILABLE'
+                page.evaluate('window.rejectAudio=false')
+                picks.first.click()
+                assert page.locator('#player-label').inner_text() == 'NOW LISTENING'
+                first_url = page.locator('#audio').get_attribute('src')
+                assert page.locator('#quick-listen .verb').inner_text() == 'Pause'
+                picks.first.click()
+                assert page.locator('#quick-listen .verb').inner_text() == 'Resume'
+                picks.first.click()
+                picks.nth(1).click()
+                assert page.locator('#audio').get_attribute('src') != first_url
+                assert picks.first.locator('.verb').inner_text() == 'Play'
+                page.locator('#stop').click()
+                assert page.locator('#player').is_hidden()
                 page.locator('#local-filter').fill('no such thing')
                 assert page.locator('#empty').is_visible()
                 page.locator('#local-filter').fill('')
@@ -114,7 +132,7 @@ def main():
                 page.screenshot(path=str(screenshots/'desktop.png'), full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                for width, height in ((1365,850), (390,844)):
+                for width, height in ((1365,850), (320,740), (390,844)):
                     page.set_viewport_size({'width':width,'height':height})
                     page.evaluate("document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0,0)")
                     picker = page.locator('#quick-station')
@@ -129,6 +147,7 @@ def main():
                         e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}""")
                     listen.click()
                     assert page.evaluate('window.mediaStarts') == before + 1
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     assert page.locator('#playing-title').inner_text() in picker.locator('option:checked').inner_text()
                     page.locator('#stop').click()
                     assert not page.locator('#audio').get_attribute('src')

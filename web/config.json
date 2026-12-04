@@ -5,6 +5,12 @@
   "pageSize": 24,
   "defaultCountry": "CA",
   "countrySuggestions": ["CA", "US", "GB", "FR", "DE", "JP", "BR", "AU", "NZ", "ZA"],
+  "listenNow": [
+    {"id":"e3cebe3a-feaf-4f15-955f-3efbf9b8e6e0","title":"CBC Music Pacific","detail":"Vancouver · Music mix"},
+    {"id":"2c73ee77-c681-42b2-b2c4-ccb8712ab9da","title":"CBC Music Atlantic","detail":"Halifax · Music mix"},
+    {"id":"960cf833-0601-11e8-ae97-52543be04c81","title":"Groove Salad","detail":"SomaFM · Ambient"},
+    {"id":"c1792128-4c6a-4fd6-8f16-4115607c0f1b","title":"Retro-Ko Radio","detail":"Japan · Electronic"}
+  ],
   "presets": [
     {"label":"Across Canada", "countrycode":"CA"},
     {"label":"West coast", "countrycode":"CA", "state":"British Columbia"},

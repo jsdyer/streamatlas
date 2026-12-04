@@ -35,41 +35,93 @@ function saveStation(station) {
 function recordClick(station) {
   directory.click(station.stationuuid).catch(error => { status(`Playback and directory availability are separate. The listening click could not be recorded: ${error.message}`, true); });
 }
+const audio = $('audio');
+let phase = 'idle', attempt = 0, trigger = null;
+function updateButton(button) {
+  const here = button.dataset.id === active?.stationuuid;
+  const playing = here && ['playing','connecting'].includes(phase);
+  const action = playing ? 'Pause' : here && phase === 'paused' ? 'Resume' : 'Play';
+  button.classList.toggle('tuned', here);
+  button.querySelector('.symbol').textContent = playing ? 'Ⅱ' : '▶︎';
+  button.querySelector('.verb').textContent = action;
+  if (!button.querySelector('.tune-name')) button.setAttribute('aria-label', action+' '+button.dataset.name);
+}
+function showPhase(next,label,message) {
+  phase = next;
+  $('player-label').textContent = label;
+  $('playing-status').textContent = message;
+  document.querySelectorAll('button.play').forEach(updateButton);
+}
 function stop() {
-  $('audio').pause(); $('audio').removeAttribute('src'); $('audio').load(); active = null;
-  $('playing-title').textContent = 'Choose a station to tune in'; $('playing-status').textContent = 'Stopped. Audio starts only after you press Play.';
-  $('player-label').textContent = 'READY WHEN YOU ARE'; $('stop').disabled = true; $('player-home').hidden = true;
+  attempt++;
+  active = null;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  showPhase('idle','','');
+  if ($('player').contains(document.activeElement)) {
+    const back = trigger?.isConnected ? trigger : $('quick-station');
+    back.focus({preventScroll:true});
+  }
+  $('player').hidden = true;
+  $('stop').disabled = true;
+  $('player-home').hidden = true;
 }
-function play(station) {
+function failed() {
+  showPhase('failed','STREAM UNAVAILABLE',active?.homepage
+    ? 'Try Play again, open the station website or choose another station.'
+    : 'Try Play again or choose another station. This stream may be offline or unavailable in your browser.');
+}
+function play(station,button) {
   const url = webURL(station.url_resolved, true);
-  if (!url) { status('This stream uses HTTP. Use its external stream or station website link; it cannot play inside this HTTPS page.', true); return; }
-  $('audio').pause(); active = station;
+  if (!url) return;
+  trigger = button;
+  const ticket = ++attempt;
+  const same = active?.stationuuid === station.stationuuid && audio.getAttribute('src') === url;
+  if (same && ['connecting','playing'].includes(phase)) {
+    audio.pause();
+    showPhase('paused','PAUSED','Press Resume or use the player. Stop disconnects the stream.');
+    return;
+  }
+  if (!same || phase !== 'paused') {
+    audio.pause();
+    audio.src = url;
+  }
+  active = station;
+  $('player').hidden = false;
   $('playing-title').textContent = station.name;
-  $('playing-status').textContent = 'Connecting directly to the station…'; $('player-label').textContent = 'TUNING IN';
-  $('stop').disabled = false; $('player-home').hidden = !station.homepage;
+  $('stop').disabled = false;
+  $('player-home').hidden = !station.homepage;
   if (station.homepage) $('player-home').href = station.homepage;
-  $('audio').src = url;
+  showPhase('connecting','TUNING IN','Connecting directly to the station…');
   try {
-    const promise = $('audio').play();
-    promise?.catch(() => {
-      if (active?.stationuuid !== station.stationuuid) return;
-      $('playing-status').textContent = 'Playback could not start. Press Play again to retry, or open the station website. Format or region restrictions may apply.';
-      $('player-label').textContent = 'UNABLE TO PLAY';
-    });
-  } catch { $('playing-status').textContent = 'Playback could not start. Try the station website.'; }
+    audio.play()?.catch(() => {if (ticket===attempt && phase!=='paused') failed();});
+  } catch { failed(); }
 }
-$('audio').addEventListener('play', () => { if (active) recordClick(active); });
-$('audio').addEventListener('playing', () => { $('player-label').textContent = 'NOW LISTENING'; $('playing-status').textContent = 'Live audio from the station. No recording is made here.'; });
-$('audio').addEventListener('waiting', () => { if (active) $('playing-status').textContent = 'Buffering… Stream availability and connection speeds vary.'; });
-$('audio').addEventListener('pause', () => { if (active) { $('player-label').textContent = 'PAUSED'; $('playing-status').textContent = 'Press the player’s Play button to resume, or Stop to disconnect.'; } });
-$('audio').addEventListener('error', () => { if (active) { $('player-label').textContent = 'STREAM UNAVAILABLE'; $('playing-status').textContent = 'The stream failed. Press its Play button to retry, or open the station website. The stream may be offline, region-restricted or unsupported by this browser.'; } });
+audio.addEventListener('play', () => { if (active) recordClick(active); });
+audio.addEventListener('playing', () => { if (active) showPhase('playing','NOW LISTENING','Live radio · Stop disconnects the stream.'); });
+audio.addEventListener('waiting', () => { if (active && !audio.paused) showPhase('connecting','TUNING IN','Buffering…'); });
+audio.addEventListener('pause', () => { if (active && audio.paused && !audio.error && !audio.ended && phase!=='failed') showPhase('paused','PAUSED','Press Resume or use the player. Stop disconnects the stream.'); });
+audio.addEventListener('ended', () => { if (active) showPhase('ended','STREAM ENDED','Press Play again to reconnect.'); });
+audio.addEventListener('error', () => { if (active && audio.error) failed(); });
 $('stop').addEventListener('click', stop);
-function listenControl(station) {
+function listenControl(station,feature) {
   if (webURL(station.url_resolved, true)) {
-    const button = el('button', '▶  Play', 'play');
+    const button = el('button', undefined, 'play');
     button.type = 'button';
-    button.setAttribute('aria-label', `Play ${station.name}`);
-    button.addEventListener('click', () => play(station));
+    button.dataset.id = station.stationuuid;
+    button.dataset.name = feature?.title || station.name;
+    const icon = el('span','▶︎','symbol');
+    icon.setAttribute('aria-hidden','true');
+    button.append(icon);
+    if (feature) {
+      const text = el('span',undefined,'tune-name');
+      text.append(el('strong',feature.title),el('small',feature.detail));
+      button.append(text);
+    }
+    button.append(el('span','Play','verb'));
+    updateButton(button);
+    button.addEventListener('click', () => play(station,button));
     return button;
   }
   const external = link('Open stream ↗', station.url_resolved);
@@ -82,8 +134,27 @@ function prepareStationPicker() {
     picker.replaceChildren(new Option('No stations in this edition'));
     return;
   }
-  picker.replaceChildren(...retained.map(station =>
-    new Option([station.name, countryLabel(station.countrycode)].filter(Boolean).join(' · '), station.stationuuid)));
+  const https = retained.filter(s=>webURL(s.url_resolved,true));
+  const external = retained.filter(s=>!webURL(s.url_resolved,true));
+  picker.replaceChildren();
+  for(const [label,list] of [['Play on this page',https],['Open in another tab',external]]) {
+    if(!list.length)continue;
+    const group = el('optgroup');group.label = label;
+    for(const station of list)group.append(new Option([station.name,countryLabel(station.countrycode)].filter(Boolean).join(' · '),station.stationuuid));
+    picker.append(group);
+  }
+  const picks = new Map();
+  for(const feature of config.listenNow || []) {
+    const station = https.find(s=>s.stationuuid===feature.id);
+    if(station)picks.set(station,feature);
+  }
+  for(const station of https.filter(s=>s.codec==='MP3').concat(https)) {
+    if(picks.size>=4)break;
+    if(!picks.has(station))picks.set(station,{title:station.name,detail:countryLabel(station.countrycode)});
+  }
+  for(const [station,feature] of picks)$('picks').append(listenControl(station,feature));
+  $('tuner').hidden = !picks.size;
+  if(picks.size)picker.value = picks.keys().next().value.stationuuid;
   picker.disabled = false;
   function selectStation() {
     const station = retained.find(row => row.stationuuid === picker.value);
@@ -91,6 +162,10 @@ function prepareStationPicker() {
   }
   selectStation();
   picker.addEventListener('change', selectStation);
+  $('picks').addEventListener('click',event=>{
+    const button=event.target.closest('button.play');
+    if(button){picker.value=button.dataset.id;selectStation();}
+  });
 }
 function card(station, index) {
   const node = el('article', undefined, 'station');
@@ -140,11 +215,11 @@ function render() {
     $(id).classList.toggle('active', view === tab); $(id).setAttribute('aria-pressed', String(view === tab));
   }
   $('collection-tools').hidden = view !== 'saved';
-  $('results-heading').textContent = view === 'shelf' ? 'A place to start' : view === 'saved' ? 'Your listening collection' : 'Beyond the familiar';
-  $('capture-note').textContent = view === 'shelf' ? `Retained metadata captured ${date(capture?.capturedAt)}. Availability may have changed.` : view === 'saved' ? `${saved.length} saved station${saved.length === 1 ? '' : 's'}. ${$('remember').checked ? 'Remembered on this device.' : 'Kept in this tab only.'}` : fetchedAt ? `Directory metadata fetched ${date(fetchedAt)} from ${new URL(liveServer).hostname}. Sorted by directory clicks.` : 'Search for any station, country, language or tag above.';
+  $('results-heading').textContent = view === 'shelf' ? 'A place to start' : view === 'saved' ? 'Your listening collection' : 'Search results';
+  $('capture-note').textContent = view === 'shelf' ? `Starter list saved ${date(capture?.capturedAt)}. Availability may have changed.` : view === 'saved' ? `${saved.length} saved station${saved.length === 1 ? '' : 's'}. ${$('remember').checked ? 'Remembered on this device.' : 'Kept in this tab only.'}` : fetchedAt ? `Directory metadata fetched ${date(fetchedAt)} from ${new URL(liveServer).hostname}. Sorted by directory clicks.` : 'Search for any station, country, language or tag above.';
   $('stations').replaceChildren(...rows.map(card));
   $('empty').hidden = rows.length !== 0;
-  $('empty-copy').textContent = view === 'saved' && !saved.length ? 'Add stations from a search or the retained shelf. Import a Stream Atlas JSON export to bring a collection with you.' : view === 'live' && !fetchedAt ? 'Use the search above to explore Radio Browser’s wider directory.' : 'Try fewer filters, or search the directory for a different place or sound.';
+  $('empty-copy').textContent = view === 'saved' && !saved.length ? 'Add stations from a search or the starter stations. Import a Stream Atlas JSON export to bring a collection with you.' : view === 'live' && !fetchedAt ? 'Use the search above to explore Radio Browser’s wider directory.' : 'Try fewer filters, or search the directory for a different place or sound.';
   $('load-more').hidden = view !== 'live' || !hasMore;
   $('export-json').disabled = saved.length === 0; $('export-csv').disabled = saved.length === 0;
   $('clear-saved').disabled = saved.length === 0;
@@ -161,8 +236,9 @@ async function search(more = false) {
     live = more ? normalizeStations([...live,...result.stations], 1000) : result.stations;
     liveInput = nextInput; nextOffset = (more ? nextOffset : 0) + result.rawCount; hasMore = result.rawCount === Number(params.get('limit')) && live.length < 1000;
     fetchedAt = new Date().toISOString(); liveServer = result.server; view = 'live'; $('local-filter').value = ''; render();
-    status(`${result.stations.length} usable station records returned${result.rawCount !== result.stations.length ? ` from ${result.rawCount} directory records` : ''}. No audio has started.`);
-  } catch(error) { status(error.message, true); }
+    status(`${result.stations.length} usable station records returned${result.rawCount !== result.stations.length ? ` from ${result.rawCount} directory records` : ''}. Choose Play to listen here or Open stream for an external player.`);
+    if(!more){$('results-heading').tabIndex=-1;$('results-heading').focus();$('results-heading').scrollIntoView({block:'start'});}
+  } catch(error) { status(error.message, true); $('status').scrollIntoView({block:'center'}); }
   finally { busy = false; $('search-button').disabled = false; $('load-more').disabled = false; }
 }
 function download(text, name, type) {

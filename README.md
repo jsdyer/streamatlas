@@ -3,12 +3,12 @@
 Internet radio discovery for CoolCode. Search any station name, two-letter country code, state/province, language, genre, codec or minimum bitrate. Keep a listening collection and move it between devices with JSON. The app is static, keyless and works at `/streamatlas/`.
 
 <!-- coolcode:guide -->
-Search beyond the starting shelf by station name, country, language or genre; the presets are shortcuts, not a fixed list. Playing connects directly to a station, while saved stations remain in the current tab unless you opt into device storage or export a copy.
+Press Play on a featured station to hear live radio on the page. Switch stations with one click, pause in the player or use Stop to disconnect. Search by name, place or genre for more stations.
 <!-- /coolcode:guide -->
 
 ## Using it
 
-- The **retained shelf** opens immediately with genuine Radio Browser metadata and an explicit capture time. It is not a live availability test.
+- The **starter list** opens immediately with genuine Radio Browser metadata and an explicit capture time. It is not a live availability test.
 - **Search directory** sends your chosen fields to Radio Browser and replaces the search view only after success. Pagination fetches additional records. The directory’s click counts determine ordering; they do not measure audio quality.
 - **Filter this view** and **HTTPS streams only** filter the displayed collection locally.
 - **Play** starts one HTTPS stream after an explicit click. The native player supports pause and volume; **Stop** disconnects it. Formats, regional restrictions and station outages can still prevent playback. HLS depends on native browser support. Use the station’s website if playback fails. HTTP streams open externally because this HTTPS page does not embed them.
@@ -36,6 +36,7 @@ Edit **`web/config.json`**, not application code:
 | --- | --- |
 | `defaultCountry` | Initial search country, or an empty string for worldwide. |
 | `countrySuggestions` | Helpful datalist suggestions. Any valid two-letter code is accepted even if absent. |
+| `listenNow` | Featured stations by directory UUID, title and short description. Keep labels in sync with the saved metadata. Other HTTPS stations fill vacant places after a refresh, preferring MP3. |
 | `presets` | Quick searches. Add a `label` and any `name`, `countrycode`, `state`, `language`, `tag`, `codec` or `bitrateMin` values. |
 | `pageSize` | Directory page size (the application bounds requests to 1–100). |
 | `retainedQueries` | Searches used to refresh the starting shelf; add any query with `limit` from 1–100. |
