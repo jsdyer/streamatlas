@@ -205,7 +205,14 @@ function card(station, index) {
 function sourceRows() { return view === 'shelf' ? retained : view === 'saved' ? saved : live; }
 function visibleRows() {
   const needle = $('local-filter').value.trim().toLowerCase();
-  return filterStations(sourceRows(), {httpsOnly:$('httpsOnly').checked}).filter(s => !needle || [s.name,s.state,s.tags,s.language,countryLabel(s.countrycode)].join(' ').toLowerCase().includes(needle));
+  const rows = filterStations(sourceRows(), {httpsOnly:$('httpsOnly').checked}).filter(s => !needle || [s.name,s.state,s.tags,s.language,countryLabel(s.countrycode)].join(' ').toLowerCase().includes(needle));
+  const byName = (a,b) => a.name.localeCompare(b.name, 'en', {numeric:true});
+  switch ($('order').value) {
+    case 'name': return rows.sort(byName);
+    case 'country': return rows.sort((a,b) => countryLabel(a.countrycode).localeCompare(countryLabel(b.countrycode), 'en') || byName(a,b));
+    case 'rate': return rows.sort((a,b) => (b.bitrate || 0) - (a.bitrate || 0) || byName(a,b));
+    default: return rows;
+  }
 }
 function render() {
   const rows = visibleRows();
@@ -216,7 +223,7 @@ function render() {
   }
   $('collection-tools').hidden = view !== 'saved';
   $('results-heading').textContent = view === 'shelf' ? 'A place to start' : view === 'saved' ? 'Your listening collection' : 'Search results';
-  $('capture-note').textContent = view === 'shelf' ? `Starter list saved ${date(capture?.capturedAt)}. Availability may have changed.` : view === 'saved' ? `${saved.length} saved station${saved.length === 1 ? '' : 's'}. ${$('remember').checked ? 'Remembered on this device.' : 'Kept in this tab only.'}` : fetchedAt ? `Directory metadata fetched ${date(fetchedAt)} from ${new URL(liveServer).hostname}. Sorted by directory clicks.` : 'Search for any station, country, language or tag above.';
+  $('capture-note').textContent = view === 'shelf' ? `Starter list saved ${date(capture?.capturedAt)}. Availability may have changed.` : view === 'saved' ? `${saved.length} saved station${saved.length === 1 ? '' : 's'}. ${$('remember').checked ? 'Remembered on this device.' : 'Kept in this tab only.'}` : fetchedAt ? `Directory metadata fetched ${date(fetchedAt)} from ${new URL(liveServer).hostname}. Original order follows directory clicks. Sorting applies to loaded stations.` : 'Search for any station, country, language or tag above.';
   $('stations').replaceChildren(...rows.map(card));
   $('empty').hidden = rows.length !== 0;
   $('empty-copy').textContent = view === 'saved' && !saved.length ? 'Add stations from a search or the starter stations. Import a Stream Atlas JSON export to bring a collection with you.' : view === 'live' && !fetchedAt ? 'Use the search above to explore Radio Browser’s wider directory.' : 'Try fewer filters, or search the directory for a different place or sound.';
@@ -247,6 +254,7 @@ function download(text, name, type) {
 $('search').addEventListener('submit', event => { event.preventDefault(); search(); });
 $('load-more').addEventListener('click', () => search(true));
 for (const [id, tab] of [['show-shelf','shelf'],['show-live','live'],['show-saved','saved']]) $(id).addEventListener('click', () => { view = tab; $('local-filter').value = ''; render(); status(); });
+$('order').addEventListener('change', render);
 $('httpsOnly').addEventListener('change', render); $('local-filter').addEventListener('input', render);
 $('remember').addEventListener('change', () => { persist(); render(); });
 $('export-json').addEventListener('click', () => download(exportCollection(saved), 'streamatlas-stations.json', 'application/json'));

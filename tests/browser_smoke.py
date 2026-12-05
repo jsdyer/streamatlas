@@ -69,6 +69,12 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/streamatlas/')
                 page.locator('.station').first.wait_for()
                 assert page.locator('.station').count() > 10
+                names = page.locator('.station h3')
+                original = names.all_text_contents()
+                page.select_option('#order', 'name')
+                assert names.evaluate_all("nodes => nodes.every((n,i) => !i || nodes[i-1].textContent.localeCompare(n.textContent,'en',{numeric:true}) <= 0)")
+                page.select_option('#order', '')
+                assert names.all_text_contents() == original
                 assert page.evaluate('window.mediaStarts') == 0
                 assert not requests, requests
                 assert page.evaluate('localStorage.length') == 0

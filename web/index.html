@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stream Atlas · Play live internet radio · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><meta name="color-scheme" content="light">
-<link rel="stylesheet" href="./style.css?v=listen-2">
+<link rel="icon" href="./radio.svg" type="image/svg+xml">
+<meta name="theme-color" content="#143e39">
+<link rel="stylesheet" href="./style.css?v=radio-3">
 {{VISIT_COUNTER}}
-<script type="module" src="./app.mjs?v=listen-2"></script>
+<script type="module" src="./app.mjs?v=radio-3"></script>
 <meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/streamatlas/">
 </head>
@@ -14,7 +16,7 @@
 <header class="topbar"><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><a href="#about">Sources & listening notes <span aria-hidden="true">↗</span></a></header>
 <main>
 <section class="hero" aria-labelledby="title">
-<div class="hero-copy"><h1 id="title">Stream<span>Atlas.</span></h1>
+<div class="hero-copy"><div class="wordmark"><img src="./radio.svg" width="76" height="76" alt=""><h1 id="title">Stream<span>Atlas.</span></h1></div>
 <p class="intro">Play live radio right here.</p>
 <div class="station-start">
   <label for="quick-station">Choose a station to hear</label>
@@ -42,7 +44,8 @@
 <div class="results-nav"><div class="tabs" role="group" aria-label="Station views"><button id="show-shelf" class="active" aria-pressed="true">Starter stations</button><button id="show-live" aria-pressed="false">Search results</button><button id="show-saved" aria-pressed="false">My stations <span id="saved-count">0</span></button></div><label class="check"><input id="httpsOnly" type="checkbox"> HTTPS streams only</label></div>
 <div class="results-title"><div><h2 id="results-heading">A place to start</h2><p id="capture-note" class="muted">Loading starter stations…</p></div><div class="count-label"><strong id="result-count">—</strong><span>stations shown</span></div></div>
 <div id="collection-tools" hidden><div class="collection-controls"><label class="check"><input id="remember" type="checkbox"> Remember my stations on this device</label><button id="export-json" class="small">Export JSON</button><button id="export-csv" class="small">Export CSV</button><label class="file-button small">Import JSON<input id="import-json" type="file" accept="application/json,.json"></label><button id="clear-saved" class="small">Clear collection</button></div><p class="micro">Your collection stays in this tab unless you choose to remember it or download a copy. Imports stay in your browser.</p></div>
-<div class="result-toolbar"><label>Filter this view<input id="local-filter" placeholder="Station, place or tag…"></label><a href="https://www.radio-browser.info/search" target="_blank" rel="noopener noreferrer">Open full directory ↗</a></div>
+<div class="result-toolbar"><label>Filter this view<input id="local-filter" type="search" placeholder="Station, place or tag…"></label>
+<label>Sort this view<select id="order"><option value="">Original order</option><option value="name">Station A–Z</option><option value="country">Country A–Z</option><option value="rate">Highest listed bitrate</option></select></label><a href="https://www.radio-browser.info/search" target="_blank" rel="noopener noreferrer">Open full directory ↗</a></div>
 <p id="status" role="status" aria-live="polite"></p>
 <div id="stations" class="stations"></div>
 <div id="empty" class="empty" hidden><span aria-hidden="true">◎</span><h3>No stations in this view</h3><p id="empty-copy">Try fewer filters, or search the directory for a different place or sound.</p></div>
