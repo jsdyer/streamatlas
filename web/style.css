@@ -51,7 +51,7 @@ body:has(.player[hidden]) footer{padding-bottom:2rem}
 
 /* Keep the receiver and its controls together on narrow screens. */
 :root{--paper:#fff8e8;--green:#143e39;--acid:#ddf493;--orange:#ff9962}
-.wordmark{display:flex;align-items:center;gap:clamp(.55rem,1.4vw,1.3rem);margin-bottom:1rem}
+.wordmark{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(.55rem,1.4vw,1.3rem);margin-bottom:1rem}
 .wordmark img{width:clamp(44px,5.4vw,80px);height:auto}
 .hero .wordmark h1{font-size:clamp(2rem,5.25vw,5rem);margin:0}
 #tuner{background:var(--green);border:3px solid #102d25;box-shadow:inset 0 0 0 2px #42665b,0 5px 0 #102d25}
@@ -65,3 +65,5 @@ body:has(.player[hidden]) footer{padding-bottom:2rem}
   .result-toolbar{grid-template-columns:minmax(0,1fr)}
   .result-toolbar a{font-size:13px}
 }
+/* The shared site inserts publication details after the heading. */
+.wordmark cc-notice{grid-column:1/-1;min-width:0;max-width:100%;overflow-wrap:anywhere}

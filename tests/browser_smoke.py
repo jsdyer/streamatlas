@@ -160,6 +160,15 @@ def main():
                 check_accessibility(page, 'mobile shelf')
                 page.screenshot(path=str(screenshots/'mobile.png'), full_page=True)
                 assert not errors, errors
+                # Simulate the publication note inserted by the shared site script.
+                page.set_viewport_size({'width':320,'height':820})
+                page.evaluate("""() => {
+                    const note = document.createElement('cc-notice');
+                    note.textContent = 'No CoolCode account · No ads · How CoolCode works · Tool last updated';
+                    document.querySelector('h1').after(note);
+                }""")
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert page.locator('cc-notice').bounding_box()['y'] >= page.locator('h1').evaluate('e => e.getBoundingClientRect().bottom')
                 browser.close()
             print('Browser checks passed: live arbitrary search, retained data, no autoplay, mocked playback, opt-in storage, safe text and 390px layout')
         finally:
