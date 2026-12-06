@@ -12,7 +12,10 @@
     "CBC Music",
     "internet radio",
     "listen live",
-    "player"
+    "player",
+    "radio funding",
+    "Canadian content development",
+    "CCD calculator"
   ],
   "icon": "radio-tower",
   "url": "/streamatlas/",
@@ -21,6 +24,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Radio Browser supplies station metadata, with a dated starting collection and live directory searches."
+    "detail": "Radio Browser supplies station metadata, with a dated starting collection and live directory searches. The funding calculator uses section 15 of the Radio Regulations."
   }
 }

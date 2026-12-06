@@ -50,6 +50,16 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
+    def test_funding_discovery(self):
+        build(self.root)
+        site = self.root / "dist"
+        url = "https://coolcode.ca/streamatlas/radio-contributions/"
+        self.assertIn('./radio-contributions/', (site / 'index.html').read_text())
+        self.assertIn(url, (site / 'sitemap.xml').read_text())
+        page = (site / 'radio-contributions/index.html').read_text()
+        for token in (url, "section-15.html", "$19,750", "$21.2 million", "6 December 2026"):
+            self.assertIn(token, page)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

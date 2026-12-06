@@ -27,6 +27,31 @@ def check_accessibility(page, state):
     assert not failures, {'state': state, 'failures': failures}
     assert not [rule for rule in result['incomplete'] if rule['id'] == 'aria-prohibited-attr'], {'state': state, 'incomplete': 'ARIA group naming'}
 
+def funding(page, base):
+    page.goto(base)
+    link = page.locator('a[href="./radio-contributions/"]')
+    assert link.get_attribute('target') == '_blank'
+    with page.expect_popup() as opened:
+        link.click()
+    studio = opened.value
+    studio.locator('#receipt').wait_for()
+    assert studio.locator('#total').inner_text() == '$19,750.00'
+    assert studio.locator('#community').inner_text() == '$2,962.50'
+    studio.locator('[data-revenue="1250000"]').click()
+    assert studio.locator('#total').inner_text() == '$0.00'
+    assert studio.locator('#split').is_hidden()
+    studio.locator('[data-revenue="1250001"]').click()
+    assert studio.locator('#total').inner_text() == '$1,000.005'
+    studio.select_option('#format','speech')
+    assert 'spoken word' in studio.locator('#recipient').inner_text()
+    studio.fill('#revenue','-1')
+    assert studio.locator('#error').is_visible() and studio.locator('#receipt').is_hidden()
+    studio.fill('#revenue','999999999')
+    assert studio.locator('#receipt').is_visible()
+    assert studio.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    return studio
+
+
 def main():
     screenshots = ROOT / 'browser-checks'
     screenshots.mkdir(exist_ok=True)
@@ -169,6 +194,15 @@ def main():
                 }""")
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert page.locator('cc-notice').bounding_box()['y'] >= page.locator('h1').evaluate('e => e.getBoundingClientRect().bottom')
+                for width in [320,1280]:
+                    page.set_viewport_size({'width':width,'height':900})
+                    studio = funding(page, f'http://127.0.0.1:{server.server_port}/streamatlas/')
+                    studio.set_viewport_size({'width':width,'height':900})
+                    assert studio.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    studio.locator('[data-revenue="5000000"]').click()
+                    check_accessibility(studio,'funding')
+                    studio.screenshot(path=str(screenshots / f'funding-{width}.png'),full_page=True)
+                    studio.close()
                 browser.close()
             print('Browser checks passed: live arbitrary search, retained data, no autoplay, mocked playback, opt-in storage, safe text and 390px layout')
         finally:

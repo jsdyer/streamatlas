@@ -4,7 +4,14 @@ Internet radio discovery for CoolCode. Search any station name, two-letter count
 
 <!-- coolcode:guide -->
 Press Play on a featured station to hear live radio on the page. Switch stations with one click, pause in the player or use Stop to disconnect. Search by name, place or genre for more stations.
+Open the radio funding calculator in a second tab to keep listening. Try one dollar above the Canadian revenue threshold, then switch between music and talk to see where the money can go.
 <!-- /coolcode:guide -->
+
+## Radio funding
+
+[Try the Canadian radio contribution calculator](https://coolcode.ca/streamatlas/radio-contributions/). The example is fictional. No revenue is requested from a station, stored or sent. The model accepts whole dollars and keeps exact fractions to illustrate the threshold before payment rounding. The directory does not establish station licence type, revenue or compliance.
+
+The example is a dated editorial reference separate from station refreshes. On regulatory changes and at least annually, compare [section 15](https://laws-lois.justice.gc.ca/eng/regulations/SOR-86-982/section-15.html) with the model, shares, threshold presets and text in web/radio-contributions. Check the dated national comparison against the linked CRTC highlights. Review the hub quiz if changing the worked example. Update the review date only after verifying the sources. Run the tests and build below. The project sitemap lists both pages.
 
 ## Using it
 

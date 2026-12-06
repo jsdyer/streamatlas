@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much do Canadian radio stations pay into talent funds? | Stream Atlas</title>
+<meta name="description" content="Try Canada’s basic radio CCD contribution calculator. Cross the $1.25 million revenue threshold and see how much goes to community radio and music funds.">
+<link rel="canonical" href="https://coolcode.ca/streamatlas/radio-contributions/">
+<link rel="icon" href="../radio.svg" type="image/svg+xml">
+<meta name="theme-color" content="#143e39">
+<link rel="stylesheet" href="../style.css?v=radio-4"><link rel="stylesheet" href="./studio.css">
+<script type="module" src="./studio.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool="streamatlas">
+<header class="topbar"><a href="../" class="brand"><img src="../radio.svg" alt="" width="46" height="46"> Stream Atlas</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
+<main>
+<p class="eyebrow">BEHIND THE DIAL / CANADA</p>
+<h1>How much does a radio station put back into Canadian talent?</h1>
+<p class="lead">A commercial music station with $5 million in broadcast revenue would put <strong>$19,750</strong> into Canadian content development (CCD) under the standard basic rule. Some of that money helps fund community radio.</p>
+<section id="studio" aria-label="Basic annual contribution calculator in Canadian dollars" hidden>
+<div class="controls">
+<h2>Run the station</h2>
+<p>Try the threshold, then go one dollar over. Watch what happens to the annual contribution.</p>
+<div class="choices" role="group" aria-label="Example revenue">
+<button data-revenue="1250000">At $1.25M</button><button data-revenue="1250001">$1 over</button>
+<button data-revenue="5000000">$5M</button><button data-revenue="15000000">$15M</button>
+</div>
+<p id="quick-total" aria-hidden="true"></p>
+<label>Previous broadcast year revenue (CAD)
+<input type="number" id="revenue" min="0" max="1000000000" step="1" value="5000000" required aria-describedby="error"></label>
+<p id="error" role="alert" hidden>Enter whole dollars from 0 to 1 billion without commas.</p>
+<label>Station format
+<select id="format"><option value="music">Commercial music</option><option value="speech">Commercial spoken word</option><option value="ethnic">Licensed ethnic station</option></select></label>
+<small>Changing format can change where the money goes. These fictional figures stay in your browser.</small>
+</div>
+<div id="receipt" aria-live="polite" aria-atomic="true">
+<b>Basic annual contribution · CAD</b><strong id="total"></strong><p id="math"></p>
+<div id="split">
+<div class="strip" aria-hidden="true"></div>
+<dl>
+<div><dt>At least 15% · Community Radio Fund of Canada</dt><dd id="community"></dd></div>
+<div><dt>At least 45% · <span id="recipient"></span></dt><dd id="directed"></dd></div>
+<div><dt>Up to 40% left for eligible initiatives</dt><dd id="remaining"></dd></div>
+</dl>
+<small>One possible split with both minimums met exactly. The station can give either fund more.</small>
+<p id="fraction">Extra decimals show the exact formula before payment rounding.</p>
+</div></div>
+</section>
+<article>
+<h2>Why does a dollar make such a difference?</h2>
+<p>At exactly $1,250,000 the basic contribution is zero. Above that line the station starts at $1,000 and adds half a cent for each dollar over the line. Another $100,000 above the threshold adds $500. The calculation uses reported broadcast revenue from the previous broadcast year, September 1 through August 31. A station can owe money even if it made no profit.</p>
+<h2>Can a talk station support speech instead of music?</h2>
+<p>Yes. The usual 45% minimum supports recorded music through FACTOR or Musicaction. A qualifying spoken word station can direct that share to eligible projects creating category 1 programming. More than half its broadcast week must fall in that category. A licensed ethnic station has a similar option for ethnic programming. The community radio minimum still applies.</p>
+<h2>How much goes into Canadian talent overall?</h2>
+<p>The <a href="https://crtc.gc.ca/eng/publications/reports/policymonitoring/2026/rad.htm">CRTC’s 2024–25 broadcasting highlights</a> put commercial radio CCD contributions at <strong>$21.2 million</strong> in 2025. That wider total includes other commitments, such as benefits associated with ownership changes. This calculator covers only the basic contribution. Music royalties, operating costs and extra licence conditions are separate.</p>
+<h2>Does every station I can stream pay this?</h2>
+<p>No. This example covers licensed Canadian commercial or ethnic radio under the ordinary rule. A listing in Stream Atlas tells you nothing about a station’s revenue or licence. Public broadcasters, community stations and internet-only streams fall outside this example. Individual conditions and certain commitments imposed before June 2007 can change the result.</p>
+<p>Rule reviewed 6 December 2026. Read <a href="https://laws-lois.justice.gc.ca/eng/regulations/SOR-86-982/section-15.html">section 15 of the Radio Regulations, 1986</a> for the formula, exceptions and minimum shares. The <a href="https://crtc.gc.ca/eng/cancon/r_support.htm">CRTC guide to radio funding</a> explains eligible projects. Check the current rule and station conditions before filing.</p>
+<p><a href="../#search">Find a Canadian station to hear</a> · <a href="/connections/company-costs/">Try the business costs quiz</a></p>
+</article>
+</main>
+<footer><a href="../">Stream Atlas</a><a href="/about/#our-commitments">How CoolCode works</a><a href="https://coolcode.ca/report/?tool=streamatlas" referrerpolicy="no-referrer">Report an issue</a></footer>
+</body></html>
