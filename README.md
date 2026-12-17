@@ -3,7 +3,7 @@
 Internet radio discovery for CoolCode. Search any station name, two-letter country code, state/province, language, genre, codec or minimum bitrate. Keep a listening collection and move it between devices with JSON. The app is static, keyless and works at `/streamatlas/`.
 
 <!-- coolcode:guide -->
-Press Play on a featured station to hear live radio on the page. Switch stations with one click, pause in the player or use Stop to disconnect. Search by name, place or genre for more stations.
+Press Play on a featured station to hear live radio on the page. Switch stations with one click, pause in the player or use Stop to disconnect. Try CBC Halifax or 1320 AM in Filter this view. Open the same frequency in Spectrum Explorer, or search the wider directory for more streams.
 Open the radio funding calculator in a second tab to keep listening. Try one dollar above the Canadian revenue threshold, then switch between music and talk to see where the money can go.
 <!-- /coolcode:guide -->
 
@@ -14,6 +14,11 @@ Open the radio funding calculator in a second tab to keep listening. Try one dol
 The example is a dated editorial reference separate from station refreshes. On regulatory changes and at least annually, compare [section 15](https://laws-lois.justice.gc.ca/eng/regulations/SOR-86-982/section-15.html) with the model, shares, threshold presets and text in web/radio-contributions. Check the dated national comparison against the linked CRTC highlights. Review the hub quiz if changing the worked example. Update the review date only after verifying the sources. Run the tests and build below. The project sitemap lists both pages.
 
 ## Using it
+
+Filter this view matches words in any order across loaded station names, regions, tags, languages and countries. Try CBC Halifax, Halifax CBC or 1320 AM. A missing result can mean that the station is outside the loaded selection or its directory description lacks that wording. The Nova Scotia shortcut searches that province only. Use the state/province field for other regions.
+
+Explicit AM or FM frequencies such as AM1320, 590 kHz and 99.3 FM show a link to the Canadian allocation in Spectrum Explorer. Following the link passes only the numeric MHz value in the address. Stream metadata cannot establish a broadcaster's licence, local reception or whether a transmitter is on the air.
+
 
 - The **starter list** opens immediately with genuine Radio Browser metadata and an explicit capture time. It is not a live availability test.
 - **Search directory** sends your chosen fields to Radio Browser and replaces the search view only after success. Pagination fetches additional records. The directory’s click counts determine ordering; they do not measure audio quality.

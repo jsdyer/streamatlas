@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {normalizeStation, normalizeStations, searchParams, filterStations, webURL, serverList, serverOrigin, importCollection, exportCollection, csvCollection} from '../web/model.mjs';
+import {normalizeStation, normalizeStations, searchParams, filterStations, stationFilter, broadcastMHz, webURL, serverList, serverOrigin, importCollection, exportCollection, csvCollection} from '../web/model.mjs';
 import {Directory, requestJSON} from '../web/api.mjs';
 const row = {stationuuid:'01234567-89ab-cdef-0123-456789abcdef',name:'Test radio',countrycode:'CA',url_resolved:'https://radio.example.org/live',homepage:'https://example.org/',tags:'jazz,talk',language:'english',state:'Nova Scotia',codec:'MP3',bitrate:128,lastcheckok:1,lastchecktime_iso8601:'2026-11-23T00:00:00Z'};
 const response = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status,headers:{'Content-Type':'application/json',...headers}});
@@ -68,4 +68,22 @@ test('retained capture has real provenance, UUIDs and multiple distinct editable
   assert.equal(capture.queries.length,config.retainedQueries.length);
   assert.ok(capture.queries.every(q=>q.url.startsWith('https://') && q.url.includes('/json/stations/search?')));
   assert.ok(capture.stations.some(s=>s.countrycode==='CA'));
+});
+
+test('local terms find stations across labels without treating stream as AM', () => {
+  const cbc = {...row,name:'CBC Radio One - Halifax, NS (MP3 stream)'};
+  assert.ok(stationFilter('CBC Halifax')(cbc));
+  assert.ok(stationFilter('halifax CBC')(cbc));
+  assert.ok(!stationFilter('AM')(cbc));
+  assert.ok(stationFilter('1320 AM')({...row,name:'CHMB AM1320 Mainstream'}));
+  assert.ok(stationFilter('fm 99,3 Montreal')({...row,name:'CKXX-FM 99.3 Montréal'}));
+  assert.ok(stationFilter('日本')({...row,name:'日本'}));
+  assert.ok(!stationFilter('!!')(cbc));
+});
+
+test('only explicit broadcast frequencies can be sent to Spectrum Explorer', () => {
+  for (const [input,mhz] of [['AM1320',1.32],['590 AM',0.59],['600 kHz',0.6],['FM 99,3',99.3],['100 MHz',100]])
+    assert.equal(broadcastMHz(input),mhz);
+  for (const other of ['AM','1320','1320 FM','99 AM','108 FM','123 MHz','CBC 88.1 FM','AM1320&extra'])
+    assert.equal(broadcastMHz(other),null);
 });

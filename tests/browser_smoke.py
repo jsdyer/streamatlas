@@ -96,6 +96,13 @@ def main():
                 assert page.locator('.station').count() > 10
                 names = page.locator('.station h3')
                 original = names.all_text_contents()
+                page.fill('#local-filter', '590 AM')
+                assert page.locator('#frequency-link').get_attribute('href') == '/spectrum-explorer/?mhz=0.59#lookup'
+                page.fill('#local-filter', 'CBC Halifax')
+                assert not page.locator('#frequency-link').is_visible()
+                if any('CBC' in n and 'Halifax' in n for n in original):
+                    assert any('CBC' in n and 'Halifax' in n for n in names.all_text_contents())
+                page.fill('#local-filter', '')
                 page.select_option('#order', 'name')
                 assert names.evaluate_all("nodes => nodes.every((n,i) => !i || nodes[i-1].textContent.localeCompare(n.textContent,'en',{numeric:true}) <= 0)")
                 page.select_option('#order', '')

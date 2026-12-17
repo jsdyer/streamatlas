@@ -53,6 +53,39 @@ export function searchParams(input, limit = 24, offset = 0) {
   if (input.hidebroken !== false) out.set('hidebroken','true');
   return out;
 }
+// A station name may include a packed frequency (AM1320) or a callsign
+// followed by "-FM". Keep decimal frequencies intact and preserve scripts.
+function searchWords(text) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/\b(am|fm)(?=\d)/g,'$1 ')
+    .replace(/(\d)(am|fm)\b/g,'$1 $2')
+    .match(/\d+[.,]\d+|[\p{L}\p{N}]+/gu)?.map(word => word.replace(',', '.')) || [];
+}
+
+export function stationFilter(input) {
+  const terms = searchWords(input);
+  if (!input.trim()) return () => true;
+  if (!terms.length) return () => false;
+  return station => {
+    const words = searchWords([station.name, station.state, station.tags,
+      station.language, station.countrycode, countryLabel(station.countrycode)].join(' '));
+    return terms.every(term => words.some(word =>
+      term.length <= 2 || /^\d/.test(term) ? word === term : word.includes(term)));
+  };
+}
+
+// Offer the Canadian allocation for an explicitly typed frequency only.
+// Never infer a transmitter identity, signal availability or reception.
+export function broadcastMHz(input) {
+  const match = /^(?:(am|fm)\s*(\d{2,4}(?:[.,]\d+)?)|(\d{2,4}(?:[.,]\d+)?)\s*(am|fm|khz|mhz))$/i.exec(input.trim());
+  if (!match) return null;
+  const unit = (match[1] || match[4]).toLowerCase();
+  const value = Number((match[2] || match[3]).replace(',', '.'));
+  if (unit === 'am' || unit === 'khz')
+    return value >= 530 && value <= 1700 ? value / 1000 : null;
+  return value >= 87.5 && value < 108 ? value : null;
+}
+
 export function filterStations(rows, input = {}) {
   const query = key => String(input[key] || '').trim().toLowerCase();
   return rows.filter(s => ['name','language','tag','state','codec'].every(key => !query(key) || String(s[key === 'tag' ? 'tags' : key]).toLowerCase().includes(query(key)))

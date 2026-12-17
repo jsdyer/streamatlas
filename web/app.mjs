@@ -1,4 +1,4 @@
-import {STORAGE_KEY, normalizeStations, normalizeStation, countryLabel, searchParams, filterStations, exportCollection, importCollection, csvCollection, webURL} from './model.mjs';
+import {STORAGE_KEY, normalizeStations, normalizeStation, countryLabel, searchParams, filterStations, stationFilter, broadcastMHz, exportCollection, importCollection, csvCollection, webURL} from './model.mjs';
 import {Directory} from './api.mjs';
 const $ = id => document.getElementById(id);
 const fields = ['name','countrycode','language','tag','state','codec','bitrateMin'];
@@ -204,8 +204,8 @@ function card(station, index) {
 }
 function sourceRows() { return view === 'shelf' ? retained : view === 'saved' ? saved : live; }
 function visibleRows() {
-  const needle = $('local-filter').value.trim().toLowerCase();
-  const rows = filterStations(sourceRows(), {httpsOnly:$('httpsOnly').checked}).filter(s => !needle || [s.name,s.state,s.tags,s.language,countryLabel(s.countrycode)].join(' ').toLowerCase().includes(needle));
+  const matches = stationFilter($('local-filter').value);
+  const rows = filterStations(sourceRows(), {httpsOnly:$('httpsOnly').checked}).filter(matches);
   const byName = (a,b) => a.name.localeCompare(b.name, 'en', {numeric:true});
   switch ($('order').value) {
     case 'name': return rows.sort(byName);
@@ -218,6 +218,15 @@ function render() {
   const rows = visibleRows();
   $('saved-count').textContent = saved.length;
   $('result-count').textContent = rows.length;
+  const frequency = broadcastMHz($('local-filter').value);
+  const link = $('frequency-link');
+  link.hidden = frequency === null;
+  if (frequency === null) link.removeAttribute('href');
+  else {
+    link.href = '/spectrum-explorer/?mhz=' + frequency + '#lookup';
+    const display = frequency < 2 ? Number((frequency * 1000).toFixed(3)) + ' kHz' : frequency + ' MHz';
+    link.textContent = 'See the Canadian frequency band for ' + display + ' in Spectrum Explorer →';
+  }
   for (const [id, tab] of [['show-shelf','shelf'],['show-live','live'],['show-saved','saved']]) {
     $(id).classList.toggle('active', view === tab); $(id).setAttribute('aria-pressed', String(view === tab));
   }
@@ -226,7 +235,7 @@ function render() {
   $('capture-note').textContent = view === 'shelf' ? `Starter list saved ${date(capture?.capturedAt)}. Availability may have changed.` : view === 'saved' ? `${saved.length} saved station${saved.length === 1 ? '' : 's'}. ${$('remember').checked ? 'Remembered on this device.' : 'Kept in this tab only.'}` : fetchedAt ? `Directory metadata fetched ${date(fetchedAt)} from ${new URL(liveServer).hostname}. Original order follows directory clicks. Sorting applies to loaded stations.` : 'Search for any station, country, language or tag above.';
   $('stations').replaceChildren(...rows.map(card));
   $('empty').hidden = rows.length !== 0;
-  $('empty-copy').textContent = view === 'saved' && !saved.length ? 'Add stations from a search or the starter stations. Import a Stream Atlas JSON export to bring a collection with you.' : view === 'live' && !fetchedAt ? 'Use the search above to explore Radio Browser’s wider directory.' : 'Try fewer filters, or search the directory for a different place or sound.';
+  $('empty-copy').textContent = view === 'saved' && !saved.length ? 'Add stations from a search or the starter stations. Import a Stream Atlas JSON export to bring a collection with you.' : view === 'live' && !fetchedAt ? 'Use the search above to explore Radio Browser’s wider directory.' : view === 'shelf' ? 'This is a small saved selection. Clear a filter or search the wider directory above for more stations.' : 'Try fewer filters, or search the directory for a different place or sound.';
   $('load-more').hidden = view !== 'live' || !hasMore;
   $('export-json').disabled = saved.length === 0; $('export-csv').disabled = saved.length === 0;
   $('clear-saved').disabled = saved.length === 0;

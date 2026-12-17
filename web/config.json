@@ -14,7 +14,7 @@
   "presets": [
     {"label":"Across Canada", "countrycode":"CA"},
     {"label":"West coast", "countrycode":"CA", "state":"British Columbia"},
-    {"label":"Atlantic airwaves", "countrycode":"CA", "state":"Nova Scotia"},
+    {"label":"Nova Scotia", "countrycode":"CA", "state":"Nova Scotia"},
     {"label":"Jazz, anywhere", "tag":"jazz"},
     {"label":"World of talk", "tag":"talk"},
     {"label":"After-hours ambient", "tag":"ambient"}
